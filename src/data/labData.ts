@@ -538,16 +538,17 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    // aeroelasticity project
     slug: "Instabilities",
-    title: "Thermoacoustics and Aeroelasticity",
+    title: "Thermoacoustic Instabilities in Combustion Systems",
     image: "flutter.png",
     summary:
-      "Identification of thermoacoustic instability and aeroelastic flutter using reduced-order and data-driven models.",
+      "Developing control strategies that prevent structural failure in advanced combustion systems by managing the transition from safe operation to harmful pressure oscillations",
     leadIds: ["tathagat-sarangi", "ashik-lal-krishna"],
-    longDescription: "",
+    longDescription: "Confined combustion systems, such as rocket engines and gas turbine engines, operating under lean fuel conditions, develop self-sustaining, high-amplitude pressure oscillations due to positive feedback between the acoustic field and the heat release rate of the flame. The system transitions from low-amplitude aperiodic oscillations, known as combustion noise, to high-amplitude periodic oscillations, known as limit-cycle oscillations (LCO), as we change system parameters such as the fuel-to-air mixture equivalence ratio. This transition occurs through a state of intermittency, characterised by randomly distributed bursts of high-amplitude periodic oscillations interspersed with low-amplitude aperiodic oscillations. The dynamical regime of limit cycle oscillation is known as thermoacoustic instability, as the sustained high-amplitude periodic oscillation contributes to wear and tear and even structural failure of the combustor. For the reliable operation of the combustor, it is necessary to develop control strategies to mitigate instability and restrict the system dynamics from reaching instability.",
     links: [
-      { label: "Project paper", url: "https://example.com/thermoacoustics-paper" },
-      { label: "Project code", url: "https://github.com/DysCo-lab" },
+      { label: "Optimized Control of Thermoacoustic Instability Through Active Phase Space Confinement", url: "https://arc.aiaa.org/doi/abs/10.2514/6.2026-4029" },
+      // { label: "Project code", url: "https://github.com/DysCo-lab" },
     ],
   },
   {
