@@ -541,7 +541,7 @@ export const projects: Project[] = [
     // aeroelasticity project
     slug: "Instabilities",
     title: "Thermoacoustic Instabilities in Combustion Systems",
-    image: "flutter.png",
+    image: "",
     summary:
       "Developing control strategies that prevent structural failure in advanced combustion systems by managing the transition from safe operation to harmful pressure oscillations",
     leadIds: ["tathagat-sarangi", "ashik-lal-krishna"],
@@ -565,10 +565,6 @@ export const projects: Project[] = [
       { label: "Project video", url: "https://www.youtube.com/" },
     ],
   },
-
-
-
-
 
   {
     slug: "wind-wall",
@@ -630,6 +626,24 @@ export const projects: Project[] = [
       { label: "Project code", url: "https://github.com/DysCo-lab" },
     ],
   },
+
+  {
+    // aeroelasticity project
+    slug: "Instabilities",
+    title: "Control of Oscillatory Instabilities in Flow-Structure Interactions",
+    image: "flutter.png",
+    summary:
+      "We use nonlinear dynamics and complex systems theory to study how airflow causes damaging vibrations in flexible structures like wings and bridges, so we can design better ways to stop them.",
+    leadIds: ["tathagat-sarangi", "ashik-lal-krishna"],
+    longDescription: "When a flexible structure is subjected to turbulent flow, unsteady aerodynamic loading can induce structural deformation. This deformation, in turn, influences the surrounding flow field, leading to changes in the aerodynamic forces acting on the structure. Such reciprocal coupling between the fluid and structural dynamics can become unstable above a certain critical flow velocity, resulting in sustained oscillatory motion. These oscillations, commonly referred to as limit-cycle oscillations (LCOs), can persist at finite amplitudes due to nonlinear interactions between the flow and the structure. This phenomenon is of considerable importance in aerospace and civil engineering, where it can affect the structural integrity and operational safety of systems such as aircraft wings, turbine blades, and bridge decks. In severe cases, flow-induced oscillations have caused structural damage and catastrophic failures. Our team is investigating novel control strategies for mitigating flow-induced structural oscillations, drawing inspiration from concepts in complex systems theory and nonlinear dynamics. Rather than treating the fluid and structure as independent systems, our approach focuses on understanding their coupled dynamics and identifying the underlying mechanisms that govern the onset and evolution of oscillatory instabilities. By exploiting insights from nonlinear dynamical systems, we aim to develop control strategies that can influence the system's dynamical behavior, suppress undesirable oscillations, and maintain stable operating conditions.",
+    resultsImages: ["timeseries_pp_supe.png"],
+    links: [
+      { label: "Project video", url: "https://drive.google.com/file/d/1SMrG4YI7imWAKbBAua6LeK2siMrRkBo_/view" },
+      // { label: "Project code", url: "https://github.com/DysCo-lab" },
+    ],
+  },
+
+  
   {
     slug: "network-of-oscillators",
     title: "Network of Oscillators",
