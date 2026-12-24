@@ -1,64 +1,32 @@
+import { useState } from "react";
 import type { Person } from "../data/labData";
 
-type Props = {
-  person: Person;
-  size?: number;
-  circle?: boolean;
-};
-
-// Standard avatar: tries images/people/<photo>, falls back to a placeholder
-// with the person's initials.
-export default function Avatar({
-  person,
-  size = 90,
-  circle = true,
-}: Props) {
-  // Relative path (no leading /) so the site works under subpaths on GitHub Pages.
-  const src = person.photo ? `images/people/${person.photo}` : "";
+// Shows images/people/<photo>, or the person's initials if there is no photo.
+export default function Avatar({ person, size = 120 }: { person: Person; size?: number }) {
+  const [failed, setFailed] = useState(false);
   const initials = person.name
-    .replace(/\[.*?\]/g, "?")
     .split(/\s+/)
-    .filter(Boolean)
     .map((w) => w[0])
     .slice(0, 2)
     .join("")
     .toUpperCase();
 
   return (
-    <div
-      className={circle ? "avatar avatar-round" : "avatar"}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: circle ? "50%" : 0,
-      }}
-    >
-      {src && (
+    <div className="avatar" style={{ width: size, height: size * 1.2 }}>
+      {person.photo && !failed ? (
         <img
-          src={src}
-          alt={person.name}
-          title={person.name}
+          // Relative path (no leading /) so the site also works under a subpath.
+          src={`images/people/${encodeURIComponent(person.photo)}`}
+          alt=""
           loading="lazy"
-          onError={(e) => {
-            const img = e.currentTarget as HTMLImageElement;
-            img.style.display = "none";
-            const fb = img.nextElementSibling as HTMLElement | null;
-            if (fb) fb.style.display = "flex";
-          }}
+          style={{ objectPosition: person.photoPosition }}
+          onError={() => setFailed(true)}
         />
+      ) : (
+        <div className="avatar-fallback" aria-hidden>
+          {initials}
+        </div>
       )}
-      <div
-        className="avatar-fallback"
-        style={{
-          display: src ? "none" : "flex",
-          width: "100%",
-          height: "100%",
-          position: "absolute",
-          inset: 0,
-        }}
-      >
-        {initials}
-      </div>
     </div>
   );
 }

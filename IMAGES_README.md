@@ -5,124 +5,48 @@ constants; the site updates automatically on rebuild.
 
 ---
 
-## 1. Logo (top right)
+The build shrinks images automatically and strips metadata such as GPS location, so
+photos can be added straight from a phone. File names are case-sensitive.
 
-The logo appears in the top-right of the navigation bar. It's bigger than the
-old monogram and supports an image of your choice.
+## 1. Logo
 
-- In `src/data/labData.ts` there is a `logo` object:
-  ```ts
-  export const logo = {
-    useImage: true,
-    imageSrc: "/images/logo.png",
-  };
-  ```
-- Drop your logo at **`public/images/logo.png`** (or `.svg`, `.jpg` — just update
-  `imageSrc` accordingly). SVG is preferred (scales crisply to any size).
-- If `useImage` is `false`, or if the image file fails to load, the inline
-  "DysCo" text monogram falls back automatically.
-- To use the IIT Hyderabad crest / MAE logo instead of the DysCo monogram,
-  simply set `imageSrc` to `/images/iith-logo.png` and place the file there.
+`logo.imageSrc` in `labData.ts`, currently `public/images/logo.png`. The icon in
+the browser tab is `public/favicon.png`.
 
-Recommended size: at least 200 px tall (or 400 px for 2x/Retina). The nav bar
-scales the logo to between 44 px and 84 px tall depending on screen size.
+The IIT Hyderabad emblem (header) and logo (footer) are official files from iith.ac.in
+and mae.iith.ac.in. Do not recolour or stretch them.
 
----
+## 2. Home page slider
 
-## 2. Homepage slider images
+Files go in `public/images/slides/`, listed in `sliderSlides`. The photo area is about
+2.2 times as wide as it is tall, which suits wide group photos.
 
-Folder: **`public/images/slides/`**.
+## 3. People
 
-The homepage slider uses these files (16:9 recommended, at least 1200×675 px).
-The first slide keeps the original filename from the upstream DysCo GitHub
-repo so you can just copy the file over:
+Files go in `public/images/people/`, named in each person's `photo` field. Photos
+are cropped to an upright rectangle; if the face is off-centre, set `photoPosition`, for example
+`"65% 38%"` (horizontal, vertical). Without a photo, initials are shown.
 
-| File inside `public/images/slides/`    | Caption                             |
-|----------------------------------------|-------------------------------------|
-| `lab pic.JPG`                          | DysCo lab group meeting             |
-| `combustor.jpg`                        | Atmospheric combustion rig          |
-| `rijke.jpg`                            | Rijke tube oscillator array         |
-| `quad.jpg`                             | Quadrotor testbed                   |
-| `piv.jpg`                              | Time-resolved PIV measurements      |
+Roles: `pi`, `faculty`, `phd`, `dual`, `ms`, `jrf`, `staff`, `intern`, `alumni`.
+When someone leaves, change their role to `alumni` and fill in `nextPosition`.
+Their biography is then no longer shown.
 
-Captions are editable in `labData.ts` → `sliderSlides`.
+## 4. Projects
 
----
-
-## 3. People photos
-
-Folder: **`public/images/people/`**.
-
-Each person entry in `labData.ts` → `people[]` has a `photo` field:
+Files go in `public/images/projects/`. `image` is the main picture;
+`figures` takes a file name and a caption for each picture:
 
 ```ts
-{ id: "phd-1", name: "Student Name", role: "phd", photo: "phd1.jpg", ... }
+figures: [{ src: "plot.png", caption: "What the plot shows" }],
 ```
 
-That looks for `public/images/people/phd1.jpg`. Use square headshots
-(≈ 400×400 px, any common format). If a photo is missing, a hatched
-initials-placeholder is shown automatically (no broken image icon).
+Sections without content are left out of the page.
 
-Member categories (tuned exactly to the original DysCo categories):
+## 5. Publications
 
-- **Faculty / PI** (`role: "pi"` or `"faculty"`)
-- **Postdocs** (`"postdoc"`)
-- **Visitors** (`"visitor"`, with research topic shown under name)
-- **Staff** (`"staff"`)
-- **PhD Students** (`"phd"`)
-- **MS (By Research) Students** (`"ms"`)
-- **BTP / Undergraduate Students** (`"undergrad"`)
-- **Alumni** (`"alumni"` — plain text list with thesis and current position)
+Add entries to `publications`. Put `*` after each author who is on the People page
+and their name is shown in bold. Sorting by date is automatic.
 
----
+## 6. Calendars and mailing list
 
-## 4. Project thumbnails
-
-Folder: **`public/images/projects/`**.
-
-Each project in `labData.ts` → `projects[]` has an `image` field that names a
-file in that folder. GIFs work (they animate, just like on the REx site).
-
-The three core thrusts mirror the original DysCo website exactly:
-
-1. **Thermoacoustics and Instabilities** — system identification, MOR, stability
-2. **Dynamical Systems and Control** — aerial robotics, optimal control, applied math
-3. **Complex Systems** — fluid flows, networks, signals, data-driven approaches
-
-Three smaller supporting projects (Rijke network, Koopman/DMD fluids, flame
-dynamics) are also included. Edit, add, or remove entries as needed.
-
----
-
-## 5. Google integrations
-
-All are configured in `src/data/labData.ts` under the `lab` object:
-
-| Field                  | What it is |
-|------------------------|------------|
-| `mailingList`          | Google Group email address (receives reminders). |
-| `mailingListSignup`    | Public URL where members subscribe to the group. |
-| `labCalendarUrl`       | Public **embed** URL for the shared lab Google Calendar. Get it from Google Calendar → Settings → *Integrate calendar* → copy the `<iframe src="…">` URL. |
-| `piCalendarUrl`        | Embed URL for the PI's calendar. First share the calendar with the public as **"See only free/busy (hide details)"** so only availability is shown. |
-| `projectsSheetUrl`     | Published-to-web embed URL of your Google Sheet (File → Share → Publish to web → Embed). |
-| `projectsSheetEditUrl` | Direct edit URL of the same Google Sheet. |
-
-### Auto-email reminders for talks
-The Schedule page shows an "Add to Google Calendar" button for the next
-colloquium and embeds the shared calendar. To send automatic email reminders
-to the mailing list a few hours before each talk:
-
-1. Open the shared lab Google Calendar.
-2. Create a new Google Apps Script that fires on calendar change and sends
-   email to `lab.mailingList` ~3 hours before any event whose title starts
-   with `[Colloquium]`. The Schedule page notes this setup for members.
-
----
-
-## 6. Publications
-
-All publications live in `labData.ts` → `publications[]`. Lab members are
-identified by putting a trailing `*` after their name in the `authors`
-string (e.g. `"[Student 1]*, [PI Name]"`). On the Publications page,
-lab-member authors are bolded automatically. Grouping into years/months
-happens automatically.
+See `CALENDAR_SETUP.md`.

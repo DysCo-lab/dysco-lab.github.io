@@ -35,7 +35,7 @@ Because the site uses `vite-plugin-singlefile` and Vite is configured with
 - a user/organization Pages site at `https://<user>.github.io/` (root), and
 - a project Pages site at `https://<user>.github.io/<repo>/` (subpath).
 
-If you're moving the site between the two, no config changes are needed.
+For a project site, also change `BASE` in `public/404.html` to `/<repo>/`.
 
 ### To set up a custom domain
 
@@ -45,39 +45,32 @@ the site.
 
 ## Adding images
 
-- Top-right logo: drop a PNG/SVG at **`public/images/logo.png`** (or edit
-  `logo.imageSrc` in `src/data/labData.ts` to point at another file).
-- Homepage slider: drop files into **`public/images/slides/`**. Filenames
-  are listed in `sliderSlides` in `src/data/labData.ts`.
-- People headshots: **`public/images/people/`**, referenced by each
-  person's `photo` field.
-- Project thumbnails: **`public/images/projects/`**, referenced by each
-  project's `image` field. GIFs animate.
+Put photos in `public/images/people/`, `projects/` or `slides/` and name the file
+in `labData.ts`. Large files are fine: the build shrinks them and removes their
+metadata. See `IMAGES_README.md`.
 
-See `IMAGES_README.md` for a full cheat sheet. Missing images fall back to
-clean hatched placeholders / initials — no broken-image icons.
+## Checks
 
-## Google integrations
+`npm run build` type-checks the code and then checks `labData.ts`. It stops with a
+message if two projects share a slug, an image file is missing, or a link is a
+placeholder. The same checks run on GitHub, so a mistake cannot replace the live
+site with a broken one.
 
-All are configured in `src/data/labData.ts` under the `lab` object:
+## Calendars, mailing list and lab email
 
-| Field                  | Purpose                                            |
-| ---------------------- | -------------------------------------------------- |
-| `mailingList`          | Google Group email (lab reminders go here)         |
-| `mailingListSignup`    | Public subscription URL                            |
-| `labCalendarUrl`       | Public Google Calendar **embed** src for lab events |
-| `piCalendarUrl`        | PI free/busy calendar embed (share as "free/busy" only) |
-| `projectsSheetUrl`     | Published-to-web Google Sheet URL (Projects page)  |
-| `projectsSheetEditUrl` | Direct edit URL for lab members                    |
+These are the fields marked `>>> FILL IN` in `src/data/labData.ts`.
+Follow `CALENDAR_SETUP.md`.
 
 ## Project structure
 
 ```
 src/
-  App.tsx                – top-level router
-  components/            – Navbar, Footer, Avatar, ImageSlider, …
-  pages/                 – Home, Research, People, Publications, …
-  data/labData.ts        – **all site content lives here**
-  hooks/useHashRoute.ts  – lightweight hash router
-  index.css              – all styling
+  App.tsx           top-level router and page titles
+  data/labData.ts   all site content lives here
+  pages/            one file per page
+  components/       Navbar, Footer, Avatar, ImageSlider, ...
+  lib/              dates, calendar links, video embeds
+  index.css         all styling
+build-tools/        content checks and image optimization (run by the build)
+tools/              reminder script for Google Apps Script
 ```

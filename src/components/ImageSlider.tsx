@@ -1,80 +1,62 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { sliderSlides } from "../data/labData";
 
-// A simple, understated image carousel — no flashy effects, just fade
-// transitions and manual prev/next + dots. Auto-advances every 6 seconds.
+const SECONDS = 5; // time each photo stays on screen
+
+// Lab photos that slide on their own, with Previous / Next buttons. The timer
+// starts afresh after a click, and waits while the mouse rests on the photo.
 export default function ImageSlider() {
-  const [idx, setIdx] = useState(0);
-  const timerRef = useRef<number | null>(null);
+  const [{ idx, prev }, setView] = useState({ idx: 0, prev: 0 });
+  const [paused, setPaused] = useState(false);
   const n = sliderSlides.length;
 
-  useEffect(() => {
-    timerRef.current = window.setInterval(() => {
-      setIdx((i) => (i + 1) % n);
-    }, 6000);
-    return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current);
-    };
-  }, [n]);
+  const move = (step: number) => setView((v) => ({ idx: (v.idx + step + n) % n, prev: v.idx }));
 
-  const go = (next: number) => {
-    setIdx((next + n) % n);
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = window.setInterval(() => {
-        setIdx((i) => (i + 1) % n);
-      }, 6000);
-    }
+  useEffect(() => {
+    if (paused || n < 2) return;
+    const timer = window.setTimeout(() => move(1), SECONDS * 1000);
+    return () => window.clearTimeout(timer);
+  }, [idx, paused, n]);
+
+  // Position relative to the current photo, going the short way round, so that
+  // the last photo is followed by the first without rewinding.
+  const offset = (i: number) => {
+    const d = (i - idx + n) % n;
+    return d > n / 2 ? d - n : d;
   };
 
   return (
-    <div className="slider">
-      <div className="slider-track">
+    <figure className="slider">
+      <div
+        className="slider-frame"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
         {sliderSlides.map((s, i) => (
-          <div key={i} className={`slider-slide ${i === idx ? "active" : ""}`}>
-            <img
-              src={s.src}
-              alt={s.caption}
-              onError={(e) => {
-                const el = e.currentTarget as HTMLImageElement;
-                el.style.display = "none";
-                const fb = el.nextElementSibling as HTMLElement | null;
-                if (fb) fb.style.display = "flex";
-              }}
-            />
-            <div className="thumb-fallback" style={{ display: "none" }}>
-              {s.caption}
-            </div>
-            {s.caption && i === idx && (
-              <div className="slider-caption">{s.caption}</div>
-            )}
-          </div>
-        ))}
-      </div>
-      <button
-        className="slider-btn prev"
-        aria-label="Previous slide"
-        onClick={() => go(idx - 1)}
-      >
-        ‹
-      </button>
-      <button
-        className="slider-btn next"
-        aria-label="Next slide"
-        onClick={() => go(idx + 1)}
-      >
-        ›
-      </button>
-      <div className="slider-dots">
-        {sliderSlides.map((_, i) => (
-          <button
-            key={i}
-            className={i === idx ? "active" : ""}
-            aria-label={`Go to slide ${i + 1}`}
-            onClick={() => go(i)}
+          <img
+            key={s.src}
+            src={encodeURI(s.src)}
+            alt={s.caption}
+            aria-hidden={i !== idx}
+            className={i === idx || i === prev ? "moving" : undefined}
+            style={{ transform: `translateX(${offset(i) * 100}%)` }}
+            fetchPriority={i === 0 ? "high" : "low"}
           />
         ))}
       </div>
-    </div>
+      <figcaption>
+        <span className="slider-caption">{sliderSlides[idx].caption}</span>
+        <span>
+          <button type="button" className="text-button" onClick={() => move(-1)}>
+            Previous
+          </button>
+          {" | "}
+          <button type="button" className="text-button" onClick={() => move(1)}>
+            Next
+          </button>
+          {` (${idx + 1} of ${n})`}
+        </span>
+      </figcaption>
+    </figure>
   );
 }

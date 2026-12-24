@@ -1,33 +1,18 @@
 import { useState } from "react";
 import type { Project } from "../data/labData";
 
-type Props = {
-  project: Project;
-  onClick?: () => void;
-};
-
-export default function ProjectThumb({ project, onClick }: Props) {
+// The project's main image, or a plain tile with its name if there is none.
+export default function ProjectThumb({ project }: { project: Project }) {
   const [failed, setFailed] = useState(false);
+  if (!project.image || failed) {
+    return <div className="thumb-fallback">{project.title}</div>;
+  }
   return (
-    <a
-      href={`#/project/${project.slug}`}
-      className="thumb"
-      onClick={(e) => {
-        if (onClick) {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-    >
-      {!failed ? (
-        <img
-          src={`images/projects/${project.image}`}
-          alt={project.title}
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <div className="thumb-fallback">{project.shortTitle ?? project.title}</div>
-      )}
-    </a>
+    <img
+      src={`images/projects/${encodeURIComponent(project.image)}`}
+      alt={project.title}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
   );
 }

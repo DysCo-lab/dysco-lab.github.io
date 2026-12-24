@@ -1,92 +1,73 @@
-import { useMemo } from "react";
-import { publications } from "../data/labData";
+import { Fragment } from "react";
+import { lab, publications, type Pub } from "../data/labData";
 
-// Split into (years -> months -> pubs), months sorted in reverse calendar
-// order (Dec first, Jan last within each year).
-const MONTH_ORDER = [
+const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
 
-export default function Publications() {
-  const grouped = useMemo(() => {
-    const byYear = new Map<number, Map<string, typeof publications>>();
-    for (const p of publications) {
-      if (!byYear.has(p.year)) byYear.set(p.year, new Map());
-      const yearMap = byYear.get(p.year)!;
-      const month = p.month ?? "Other";
-      if (!yearMap.has(month)) yearMap.set(month, []);
-      yearMap.get(month)!.push(p);
-    }
-    const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
-    return years.map(([year, mm]) => {
-      const months = Array.from(mm.entries()).sort(
-        (a, b) => MONTH_ORDER.indexOf(b[0]) - MONTH_ORDER.indexOf(a[0])
-      );
-      return { year, months };
-    });
-  }, []);
+const monthIndex = (p: Pub) => (p.month ? MONTHS.indexOf(p.month) : -1);
 
+// Newest first; entries without a month come last within their year.
+const released = publications
+  .filter((p) => !p.inPreparation)
+  .sort((a, b) => b.year - a.year || monthIndex(b) - monthIndex(a));
+const drafts = publications.filter((p) => p.inPreparation);
+
+// Authors, "Title," Venue, Month Year. [DOI]
+function Entry({ pub }: { pub: Pub }) {
+  return (
+    <li>
+      {pub.authors.split(/,\s*/).map((author) => (
+        <Fragment key={author}>
+          {author.endsWith("*") ? <b>{author.slice(0, -1)}</b> : author}
+          {", "}
+        </Fragment>
+      ))}
+      “{pub.title},” {pub.inPreparation && "for "}
+      <i>{pub.venue}</i>
+      {!pub.inPreparation && `, ${pub.month ? `${pub.month} ` : ""}${pub.year}`}
+      {pub.note && ` ${pub.note}`}.
+      {pub.links?.map((l) => (
+        <Fragment key={l.url}>
+          {" "}
+          <a href={l.url} target="_blank" rel="noreferrer">
+            [{l.label}]
+          </a>
+        </Fragment>
+      ))}
+    </li>
+  );
+}
+
+export default function Publications() {
   return (
     <div>
-      <div className="section-title">Publications</div>
-      <p style={{ fontSize: 13.5, color: "var(--color-muted)", marginBottom: 18 }}>
-        Authors marked with <b style={{ color: "var(--color-ink)" }}>*</b> are non
-        DysCo Lab members.
+      <h1 className="section-title">Publications</h1>
+      <p>
+        Work by the lab and its PI since 2022, newest first. Lab members, past and present, are in{" "}
+        <b>bold</b>. For the PI’s complete list, see{" "}
+        <a href={lab.piScholarUrl} target="_blank" rel="noreferrer">
+          Google Scholar
+        </a>
+        .
       </p>
+      <ol className="pub-list">
+        {released.map((p) => (
+          <Entry key={p.title} pub={p} />
+        ))}
+      </ol>
 
-      {grouped.map(({ year, months }) => (
-        <div key={year}>
-          <div className="pub-year">{year}</div>
-          {months.map(([month, pubs]) => (
-            <div key={`${year}-${month}`}>
-              {month !== "Other" && <div className="pub-month">{month}</div>}
-              {pubs.map((p, i) => (
-                <div key={i} className="pub-entry">
-                  <div className="pub-title">
-                    {p.links && p.links[0] ? (
-                      <a href={p.links[0].url}>{p.title}</a>
-                    ) : (
-                      <span>{p.title}</span>
-                    )}
-                  </div>
-                  <div>
-                    {p.authors.split(/,\s*/).map((a, idx, arr) => {
-                      const isLab = a.includes("*");
-                      return (
-                        <span key={idx}>
-                          <span style={isLab ? { fontWeight: 600 } : undefined}>
-                            {a}
-                          </span>
-                          {idx < arr.length - 1 ? ", " : ""}
-                        </span>
-                      );
-                    })}
-                  </div>
-                  <div>
-                    <span className="pub-venue">{p.venue}</span>
-                    {p.location && (
-                      <span className="pub-venue">. {p.location}.</span>
-                    )}
-                    {p.note && (
-                      <span className="pub-note"> {p.note}</span>
-                    )}
-                  </div>
-                  {p.links && p.links.length > 0 && (
-                    <div className="pub-links">
-                      {p.links.map((l, j) => (
-                        <a key={j} href={l.url}>
-                          [{l.label}]
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      ))}
+      {drafts.length > 0 && (
+        <>
+          <h2 className="subsection-title">In preparation</h2>
+          <ol className="pub-list" start={released.length + 1}>
+            {drafts.map((p) => (
+              <Entry key={p.title} pub={p} />
+            ))}
+          </ol>
+        </>
+      )}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
+import { checkContent } from "./build-tools/check-content";
+import { optimizeImages } from "./build-tools/optimize-images";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,7 +17,7 @@ export default defineConfig({
   // subpath (e.g. username.github.io/dysco-lab/). All JS/CSS is inlined by
   // vite-plugin-singlefile; this ensures image / static asset URLs resolve.
   base: "./",
-  plugins: [react(), tailwindcss(), viteSingleFile()],
+  plugins: [checkContent(), react(), tailwindcss(), viteSingleFile(), optimizeImages()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

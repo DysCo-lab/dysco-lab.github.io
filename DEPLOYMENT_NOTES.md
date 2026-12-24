@@ -10,7 +10,7 @@ source entry is never compiled, so the browser loads an empty page and a
 
 1. **Added `.github/workflows/pages.yml`** — an Actions workflow that:
    - checks out the repo,
-   - installs Node 20 and npm dependencies,
+   - installs Node 22 and npm dependencies,
    - runs `npm run build`,
    - ensures a `.nojekyll` marker is present in `dist/`,
    - uploads `dist/` as a Pages artifact and deploys it.
@@ -26,9 +26,8 @@ source entry is never compiled, so the browser loads an empty page and a
    GitHub Pages would otherwise serve a GitHub-branded 404. Our 404 page
    redirects unknown paths back to the SPA root with the path encoded as
    a hash fragment (e.g. `/people` → `/#/people`), which our router
-   handles. It resolves the base path at runtime, so it works both for
-   user pages (`<user>.github.io`) and project pages
-   (`<user>.github.io/<repo>/`).
+   handles. Pages of the old website (`people.html`, …) are redirected too.
+   For a project page, set `BASE` in that file to `/<repo>/`.
 
 4. **`vite.config.ts`** now sets `base: "./"` so all asset URLs are
    relative. Because we use `vite-plugin-singlefile` the JS/CSS are all
@@ -58,9 +57,8 @@ automatically.
 cover it.
 
 ## If you host it as a *project* page under a different user
-(e.g. `neerajbalachandar.github.io/dysco-lab/`) — still nothing extra to
-do, the relative `base` and runtime base-resolution in `404.html` handle
-that automatically.
+(e.g. `neerajbalachandar.github.io/dysco-lab/`) — set `BASE` in
+`public/404.html` to `/dysco-lab/`. Everything else uses relative paths.
 
 ## Why the previous deploy was blank
 

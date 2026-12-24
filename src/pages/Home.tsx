@@ -1,140 +1,65 @@
-import type { Route } from "../hooks/useHashRoute";
-import { lab, projects, news } from "../data/labData";
+import { lab, news, projects, type NewsItem } from "../data/labData";
+import { formatDate } from "../lib/dates";
 import ImageSlider from "../components/ImageSlider";
-import ProjectThumb from "../components/ProjectThumb";
+import ProjectCard from "../components/ProjectCard";
 
-type Props = {
-  navigate: (r: Route, param?: string) => void;
-};
+const RECENT = 6; // the rest folds under "Older news"
+const sortedNews = [...news].sort((a, b) => b.date.localeCompare(a.date));
 
-export default function Home({ navigate }: Props) {
-  // Show the three thrusts + 3 sub-projects on the home page.
-  const featured = projects;
+function NewsList({ items }: { items: NewsItem[] }) {
+  return (
+    <ul className="news-list">
+      {items.map((n) => (
+        <li key={n.date + n.text}>
+          <time dateTime={n.date}>{formatDate(n.date)}</time>
+          <span>
+            {n.text}
+            {n.url && (
+              <>
+                {" "}
+                <a href={n.url} target="_blank" rel="noreferrer">
+                  More
+                </a>
+              </>
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
+export default function Home() {
   return (
     <div>
-      {/* Intro paragraph – matches the original DysCo wording */}
-      <p className="hero">
-        Welcome to the <b>{lab.longName}</b> in the {lab.department} at{" "}
-        <b>{lab.institution}</b>. We study a variety of interdisciplinary problems centered around <b>modeling and control of complex
-        systems</b>. Primary systems under study involve <b>thermoacoustic</b> instabilities, robotic systems inpsired by <b>biomimicry</b>, and <b>unsteady fluid flows</b>. 
-        We also have a range of start-ups incubated, which focus on multirotor <b>autonomous aerial</b> vehicles, <b>reusable launch</b> vehicles. 
+      <h1 className="sr-only">
+        {lab.longName}, {lab.institution}
+      </h1>
+      <p>
+        The <b>{lab.longName}</b> is part of the {lab.department} at the {lab.institutionFull}. We
+        study how engineering systems behave over time and how to control them. Our main subjects are
+        thermoacoustic instabilities in combustors, unsteady fluid flows, and robots inspired by
+        animals. Start-ups incubated in the lab work on autonomous multirotor vehicles and reusable
+        launch vehicles.
       </p>
 
-      {/* Image slider */}
       <ImageSlider />
 
-      {/* Research */}
-      <div className="section-title">Research</div>
-      <p style={{ fontSize: 14, color: "var(--color-muted)", maxWidth: 720, marginBottom: 18 }}>
-        {/* Our work is organized around three closely connected thrusts:
-        complex systems &amp; instabilities, dynamical systems &amp; control,
-        and complex systems (networks, fluids, and data-driven methods). */}
-      </p>
+      <h2 className="section-title">Research</h2>
       <div className="project-grid">
-        {featured.map((p) => (
-          <div key={p.slug} className="project-card">
-            <ProjectThumb
-              project={p}
-              onClick={() => navigate("project", p.slug)}
-            />
-            <h4>
-              <a
-                href={`#/project/${p.slug}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate("project", p.slug);
-                }}
-              >
-                {p.title}
-              </a>
-            </h4>
-            <div className="desc">{p.summary}</div>
-            <div className="readmore">
-              <a
-                href={`#/project/${p.slug}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate("project", p.slug);
-                }}
-              >
-                Read more »
-              </a>
-            </div>
-          </div>
+        {projects.map((p) => (
+          <ProjectCard key={p.slug} project={p} />
         ))}
       </div>
 
-      <div style={{ marginTop: 18, fontSize: 14 }}>
-        <a
-          href="#/research"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("research");
-          }}
-        >
-          All research projects »
-        </a>
-      </div>
-
-      {/* News */}
-      <div className="section-title">Recent News</div>
-      <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 14 }}>
-        {news.map((n, i) => {
-          const d = new Date(n.date);
-          return (
-            <li key={i} style={{ padding: "4px 0" }}>
-              <span
-                style={{
-                  fontVariantNumeric: "tabular-nums",
-                  color: "var(--color-muted)",
-                  marginRight: 12,
-                  fontSize: 13,
-                }}
-              >
-                {d.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "2-digit",
-                  year: "numeric",
-                })}
-              </span>
-              {n.text}
-            </li>
-          );
-        })}
-      </ul>
-
-      <div style={{ marginTop: 22, fontSize: 14 }}>
-        <a
-          href="#/publications"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("publications");
-          }}
-        >
-          Full publication list »
-        </a>
-        {" · "}
-        <a
-          href="#/people"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("people");
-          }}
-        >
-          People »
-        </a>
-        {" · "}
-        <a
-          href="#/join"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("join");
-          }}
-        >
-          Join the lab »
-        </a>
-      </div>
+      <h2 className="section-title">News</h2>
+      <NewsList items={sortedNews.slice(0, RECENT)} />
+      {sortedNews.length > RECENT && (
+        <details className="older-news">
+          <summary>Older news</summary>
+          <NewsList items={sortedNews.slice(RECENT)} />
+        </details>
+      )}
     </div>
   );
 }
